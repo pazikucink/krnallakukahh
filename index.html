@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perkenalan Lucu Fauzi</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      color: white;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .page {
+      display: none;
+      max-width: 500px;
+      background: rgba(0,0,0,0.5);
+      padding: 30px;
+      border-radius: 25px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      animation: fadeIn 1s ease;
+      position: relative;
+      z-index: 2;
+    }
+    .active { display: block; }
+    h1 { color: #f472b6; margin-bottom: 15px; }
+    p { color: #e2e8f0; font-size: 16px; }
+    button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      background: #fbbf24;
+      color: #0f172a;
+      transition: transform 0.2s;
+    }
+    button:hover { transform: scale(1.05); }
+    #factBox {
+      margin-top: 18px;
+      font-size: 14px;
+      color: #fef3c7;
+      min-height: 24px;
+    }
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+
+    /* canvas bintang jatuh */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Halaman 1 -->
+  <div class="page active" id="page1">
+    <h1>👋 Halo!</h1>
+    <p id="typing"></p>
+    <button onclick="nextPage(2)">👉 Lanjut</button>
+  </div>
+
+  <!-- Halaman 2 -->
+  <div class="page" id="page2">
+    <h1>Aku Fauzi</h1>
+    <p>Hehe sebagai cowok lucu, hobinya bikin orang ketawa walau receh 😆</p>
+    
+    <audio id="musik" loop>
+      <source src="https://www.bensound.com/bensound-music/bensound-sunny.mp3" type="audio/mpeg">
+    </audio>
+    
+    <div>
+      <button onclick="document.getElementById('musik').play()">▶️ Play Musik</button>
+      <button onclick="document.getElementById('musik').pause()">⏸️ Pause</button>
+      <button onclick="showFact()">💡 Fakta Random</button>
+    </div>
+    <div id="factBox"></div>
+    <button onclick="nextPage(3)">👉 Lanjut</button>
+  </div>
+
+  <!-- Halaman 3 -->
+  <div class="page" id="page3">
+    <h1 id="thanks"></h1>
+    <p>✨ Semoga harimu ikut ceria yaaa ✨</p>
+  </div>
+
+  <!-- canvas untuk bintang jatuh -->
+  <canvas id="stars"></canvas>
+
+  <script>
+    // efek ngetik di halaman 1
+    const text = "Aku Achmad Robiul Fauzi, biasa dipanggil Fauzi. Cowok lucu yang suka bikin ketawa receh 🤭";
+    let i = 0;
+    function typeWriter() {
+      if (i < text.length) {
+        document.getElementById("typing").innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typeWriter, 50);
+      }
+    }
+    typeWriter();
+
+    // pindah halaman
+    function nextPage(num) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page"+num).classList.add("active");
+      if (num === 3) typeThanks();
+    }
+
+    // fakta random
+    const facts = [
+      "Fauzi itu cowok lucu yang ngakaknya bisa nular 🤣",
+      "Kadang jokes-nya receh, tapi bikin hati anget 💕",
+      "Suka senyum sendiri pas kepikiran hal random 🙃",
+      "Bisa bikin suasana hening jadi rame 🌟",
+      "Kalau ketawa kebablasan, mukanya tambah gemes 😆"
+    ];
+    function showFact() {
+      const random = facts[Math.floor(Math.random() * facts.length)];
+      document.getElementById('factBox').textContent = random;
+    }
+
+    // efek ngetik di halaman 3
+    const thanksText = "Makasih udah mampir 🫶";
+    let j = 0;
+    function typeThanks() {
+      document.getElementById("thanks").textContent = "";
+      j = 0;
+      function typing() {
+        if (j < thanksText.length) {
+          document.getElementById("thanks").textContent += thanksText.charAt(j);
+          j++;
+          setTimeout(typing, 80);
+        }
+      }
+      typing();
+    }
+
+    // bintang jatuh di canvas
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.onresize = resize;
+    resize();
+
+    let stars = [];
+    function createStar() {
+      stars.push({
+        x: Math.random() * w,
+        y: 0,
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 4 + 2
+      });
+    }
+    function drawStars() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "white";
+      stars.forEach((s, i) => {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+        ctx.fill();
+        s.y += s.speed;
+        s.x += s.speed * 0.3;
+        if (s.y > h) stars.splice(i, 1);
+      });
+    }
+    function animate() {
+      if (document.getElementById("page3").classList.contains("active")) {
+        if (Math.random() < 0.1) createStar();
+        drawStars();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
